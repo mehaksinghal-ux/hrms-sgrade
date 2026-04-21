@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HRMS – Generate Offer Letter</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ff:'IBM Plex Sans',sans-serif;--white:#fff;--bg:#f6f7f8;--border:#e5e3e3;--border-d:#ededed;--divider:#e0e3eb;--text:#1e1a1a;--text-sec:#3b3b3b;--text-label:#505361;--text-muted:#808080;--text-ph:#989392;--text-heading:#3d445c;--text-inv:#e6e6e6;--accent:#ed1b36;--icon-bg:#f2f2f2;--avatar-bg:#f0f4ff;--active-tab:#f0f8ff;--input-b:#e6e6e6;--input-bh:#ccc;--btn-b:#a6a5a5}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+/* Sidebar collapsed */
+.sb{width:60px;min-width:60px;background:var(--white);border-right:1px solid #e6e6e6;display:flex;flex-direction:column;align-items:center;padding:8px;gap:8px}
+.sb-logo{width:44px;height:50px;background:var(--active-tab);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#1f1d72}
+.sb-item{width:44px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-ph)}
+.sb-item:hover{background:var(--bg)}
+.sb-item.active{background:var(--active-tab);color:#2396fb}
+.sb-item svg{width:20px;height:20px}
+/* Main */
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden}
+/* Topbar */
+.tb{height:57px;background:var(--white);border-bottom:1px solid var(--bg);display:flex;align-items:center;justify-content:space-between;padding:4px 16px 4px 0;flex-shrink:0}
+.tb-bc{padding:0 24px;font-size:14px;color:var(--text-label);min-width:103px}
+.tb-search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:100px;padding:9px 13px;width:464px}
+.tb-search input{border:none;background:transparent;outline:none;font-family:var(--ff);font-size:14px;color:var(--text-label);width:100%}
+.tb-user{display:flex;align-items:center;gap:12px;padding:12px}
+.av{width:36px;height:36px;border-radius:18px;background:var(--avatar-bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-label);flex-shrink:0}
+.u-name{font-size:14px;font-weight:500;color:var(--text-label);line-height:20px}
+.u-email{font-size:12px;color:var(--text-ph);line-height:16px}
+/* Content */
+.ct{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--white)}
+/* Page header */
+.ph{display:flex;align-items:center;gap:16px;padding:8px 24px;flex-shrink:0}
+.btn-back{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0.5px solid var(--btn-b);border-radius:4px;background:var(--white);cursor:pointer}
+.pg-title{font-size:20px;font-weight:600;color:var(--text-heading);line-height:28px}
+/* Two-col */
+.two{display:flex;gap:24px;padding:0 24px 16px;flex:1;overflow:hidden}
+.col-l{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:24px;min-width:0;padding-right:4px}
+.col-r{flex:1;min-width:0;display:flex;flex-direction:column}
+/* Cards */
+.cd{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:visible}
+.cd.off{border-color:var(--border-d);pointer-events:none;padding:16px}
+.cd.off .cd-h{padding:0}
+.cd.off .cd-div{display:none}
+.cd.off .step-form,.cd.off .cf{display:none}
+.cd-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
+.cd-h-l{display:flex;align-items:center;gap:16px}
+.cd-ico{width:32px;height:32px;border-radius:8px;background:var(--icon-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cd-ico svg{width:20px;height:20px}
+.cd-ico .material-icons{font-size:20px;color:inherit}
+.cd-t{font-size:16px;font-weight:600;color:var(--text);line-height:24px}
+.cd-acts{display:flex;align-items:center;gap:16px}
+.cd-acts .ib{width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cd-div{height:1px;background:var(--divider);margin:16px 16px 0}
+/* Summary grid */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 48px;padding:16px}
+.sg-i .sv{font-size:14px;color:var(--text);line-height:20px}
+.sg-i .sl{font-size:14px;color:var(--text-ph);line-height:20px}
+/* Form */
+.fg2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;padding:16px}
+.ff{display:flex;flex-direction:column;gap:8px}
+.fl{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--text-sec);line-height:20px}
+.fl .rq{color:var(--accent)}
+.fi{position:relative}
+.fi select,.fi input{width:100%;border:1px solid var(--input-b);border-radius:6px;padding:12px;font-family:var(--ff);font-size:14px;font-weight:500;color:var(--text-sec);background:var(--white);outline:none;appearance:none;-webkit-appearance:none}
+.fi select:focus,.fi input:focus{border-color:#000}
+.fi::after{content:'';position:absolute;right:12px;top:50%;transform:translateY(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--text-ph);pointer-events:none}
+.fi.no-chev::after{display:none}
+.fi input::placeholder{color:var(--text-muted)}
+.fi input.ro{background:#f9f9f9;color:var(--text-ph);cursor:not-allowed}
+.fe{font-size:12px;color:var(--accent);margin-top:4px;display:none;line-height:16px}
+.fe.vis{display:block}
+.fi select.err,.fi input.err{border-color:var(--accent)}
+/* Radio */
+.rg{display:flex;gap:24px;padding:4px 0}
+.ro-opt{display:flex;align-items:center;gap:6px;cursor:pointer}
+.ro-c{width:16px;height:16px;border-radius:50%;border:2px solid var(--input-bh);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ro-c.sel{border-color:#000}
+.ro-c.sel::after{content:'';width:8px;height:8px;border-radius:50%;background:#000}
+.ro-lb{font-size:14px;font-weight:500;color:var(--text-sec)}
+/* Card footer */
+.cf{display:flex;justify-content:flex-end;gap:16px;padding:8px 16px 16px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:4px;font-family:var(--ff);font-size:14px;font-weight:500;line-height:20px;cursor:pointer;border:none}
+.btn:hover{opacity:.85}
+.btn-p{background:#000;color:var(--text-inv)}
+.btn-s{background:var(--white);color:var(--text-sec);border:0.5px solid var(--btn-b)}
+.btn svg{width:20px;height:20px}
+.btn .material-icons{font-size:20px}
+.ib .material-icons{font-size:24px}
+.sb-item .material-icons{font-size:20px}
+/* Preview card */
+.pv-card{border:1px solid var(--border-d);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;height:100%}
+.pv-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0;flex-shrink:0}
+.pv-div{height:1px;background:var(--divider);margin:16px 16px 0;flex-shrink:0}
+.pv-body{flex:1;overflow-y:auto;padding:8px;background:var(--white)}
+/* Live doc */
+.doc{background:var(--white);border:1px solid #e0e5eb;border-radius:10px;padding:48px;font-family:'Inter',sans-serif;font-size:13.6px;color:#070b14;line-height:22.75px;box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}
+.doc .hl{background:#fff3cd;padding:1px 3px;border-radius:2px;transition:background .3s}
+.doc .ph-t{color:#9ca3af;font-style:italic}
+.doc .b{font-weight:700}
+.doc-hdr{display:flex;justify-content:space-between;border-bottom:2px solid #1f1d72;padding-bottom:18px}
+.doc-co{font-weight:700;font-size:22.9px;color:#1f1d72;letter-spacing:-0.6px}
+.doc-sub{font-size:12px;color:#637389}
+.doc-dt{font-size:13.9px;color:#637389}
+.doc-st{font-weight:700;font-size:15.9px;color:#1f1d72;text-transform:uppercase;letter-spacing:0.4px;margin:24px 0 12px}
+.doc-ft{border-top:1px solid #e0e5eb;padding-top:17px;margin-top:32px;font-size:12px;color:#637389}
+.doc-ft strong{color:#1f1d72;font-weight:600}
+.doc-fm{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:11.8px}
+.doc-sl{border-bottom:1px solid rgba(7,11,20,.3);width:160px;height:48px;margin-top:32px}
+/* Views */
+.view{display:none}.view.on{display:flex;flex-direction:column;flex:1;overflow:hidden}
+/* Preview full */
+.pv-full{background:var(--bg);flex:1;display:flex;justify-content:center;padding:32px 16px 16px;overflow-y:auto}
+.pv-full-card{background:var(--white);border:1px solid var(--border);border-radius:8px;width:760px;padding:25px;display:flex;flex-direction:column;gap:32px;align-self:flex-start}
+/* Submitted */
+.sub-wrap{background:var(--bg);flex:1;display:flex;justify-content:center;padding:32px 16px 16px;overflow-y:auto}
+.sub-card{background:var(--white);border:1px solid var(--border);border-radius:8px;width:760px;padding:25px;display:flex;flex-direction:column;gap:32px;align-self:flex-start}
+.sub-msg{font-size:14px;font-weight:500;color:var(--text);line-height:20px}
+.hid{display:none!important}
+/* Collapsed step */
+.cd.collapsed{border-color:var(--border-d);padding:16px}
+.cd.collapsed .step-form,.cd.collapsed .cf,.cd.collapsed .cd-div{display:none}
+.cd.collapsed .cd-h{padding:0}
+.cd .sg{display:none}
+.cd.collapsed .sg{display:grid}
+/* Done step */
+.cd.collapsed .cd-h + .sg{padding:16px 0 0}
+.cd.collapsed .cd-div + .sg{display:none}
+/* Bottom align for step 3 */
+.col-l.bottom-align{justify-content:flex-end}
+/* Snackbar */
+.snackbar{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#1ba86e;color:#e6e6e6;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:4px;font-size:16px;line-height:24px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+.snackbar.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- Sidebar -->
+<aside class="sb">
+<div class="sb-logo">D.</div>
+<div class="sb-item"><span class="material-icons">home</span></div>
+<div class="sb-item active"><span class="material-icons">inbox</span></div>
+<div class="sb-item"><span class="material-icons">all_inbox</span></div>
+<div class="sb-item"><span class="material-icons">access_time</span></div>
+</aside>
+<main class="mn">
+<!-- Topbar -->
+<header class="tb">
+<div class="tb-bc"></div>
+<div class="tb-search"><span class="material-icons" style="font-size:16px;color:#505361">search</span><input placeholder="Search"></div>
+<div class="tb-user"><div class="av">MS</div><div><div class="u-name">Mehak Singhal</div><div class="u-email">mehak.singhal@[company].com</div></div><span class="material-icons" style="font-size:16px;color:#505361">keyboard_arrow_down</span></div>
+</header>
+<div class="ct">
+<!-- VIEW 1: Form -->
+<div class="view on" id="vForm">
+<div class="ph">
+<button class="btn-back" onclick="location.href='ta-dashboard.html'"><span class="material-icons" style="font-size:24px">arrow_back</span></button>
+<h1 class="pg-title">Generate Offer Letter</h1>
+</div>
+<div class="two">
+<div class="col-l" id="steps">
+<!-- Step 1: Job Details -->
+<div class="cd" id="s1">
+<div class="cd-h"><div class="cd-h-l"><div class="cd-ico"><span class="material-icons">card_travel</span></div><span class="cd-t">Job Details</span></div>
+<div class="cd-acts hid" id="s1a"><span class="ib" onclick="edit(1)"><span class="material-icons">edit</span></span><span class="ib" style="color:#22c55e"><span class="material-icons">check_circle</span></span></div>
+<span class="ib" id="s1ch"><span class="material-icons">keyboard_arrow_up</span></span>
+</div>
+<div class="sg" id="s1sum"></div>
+<div class="cd-div"></div>
+<div class="step-form">
+<div class="fg2">
+<div class="ff" style="grid-column:1/-1"><div class="fl">Select Source <span class="rq">*</span></div>
+<div class="rg"><label class="ro-opt" onclick="setSrc('Fresh Hire')"><div class="ro-c sel" id="rFH"></div><span class="ro-lb">Fresh Hire</span></label><label class="ro-opt" onclick="setSrc('Offroll')"><div class="ro-c" id="rOF"></div><span class="ro-lb">Offroll</span></label></div>
+</div>
+<div class="ff hid" id="ecField"><div class="fl">Employee Code <span class="rq">*</span></div><div class="fi no-chev"><input id="f_ec" placeholder="Enter Employee Code" oninput="onEC()"></div><div class="fe" id="e_ec">Required</div></div>
+<div class="ff"><div class="fl">Company <span class="rq">*</span></div><div class="fi"><select id="f_co"><option value="">Select Company</option><option>Delhivery Private Limited</option><option>Skynet Logistics Private Limited</option><option>Orion Supply Chain Private Limited</option><option>Delhivery USA LLC</option><option>Delhivery Off Roll Staff</option><option>Delhivery Intern Staff</option><option>Delhivery HK Pte. Ltd</option><option>Delhivery Freight Services Private Limited</option><option>Delhivery Consultant</option></select></div><div class="fe" id="e_co">Required</div></div>
+<div class="ff"><div class="fl">Centre <span class="rq">*</span></div><div class="fi"><select id="f_ce" onchange="onCe()"><option value="">Select Centre</option><option>Tadikonda_ChenchuColony_D</option><option>BLR_Hoskote_A</option><option>HYD_Shamshabad_B</option><option>Eluru_Kalaparru_D</option><option>Nellore_Indlur_D</option><option>Vijayawada_RTCColony_D</option><option>Guntur_Vinukonda_D</option></select></div><div class="fe" id="e_ce">Required</div></div>
+<div class="ff"><div class="fl">Department <span class="rq">*</span></div><div class="fi"><select id="f_dp"><option value="">Select Department</option><option>HUB Mix Bag</option><option>First Mile</option><option>Last Mile Ops</option><option>DC</option><option>HUB LM Dispatch</option></select></div><div class="fe" id="e_dp">Required</div></div>
+<div class="ff"><div class="fl">Designation <span class="rq">*</span></div><div class="fi"><select id="f_dg"><option value="">Select Designation</option><option>Assistant Team Lead</option><option>Team Lead</option><option>Associate</option><option>Senior Executive</option><option>Executive</option></select></div><div class="fe" id="e_dg">Required</div></div>
+</div>
+<div class="cf"><button class="btn btn-p" onclick="sub1()"><span class="material-icons">check</span> Next</button></div>
+</div></div>
+
+<!-- Step 2: Candidate Details -->
+<div class="cd off" id="s2">
+<div class="cd-h"><div class="cd-h-l"><div class="cd-ico"><span class="material-icons">person</span></div><span class="cd-t">Candidate Details</span></div>
+<div class="cd-acts hid" id="s2a"><span class="ib" onclick="edit(2)"><span class="material-icons">edit</span></span><span class="ib" style="color:#22c55e"><span class="material-icons">check_circle</span></span></div>
+<span class="ib" id="s2ch"><span class="material-icons">keyboard_arrow_down</span></span>
+</div>
+<div class="sg" id="s2sum"></div>
+<div class="cd-div"></div>
+<div class="step-form">
+<div class="fg2">
+<div class="ff"><div class="fl">Employee Name <span class="rq">*</span></div><div class="fi no-chev"><input id="f_nm" placeholder="Enter Employee Name"></div><div class="fe" id="e_nm">Required</div></div>
+<div class="ff"><div class="fl">Personal Email <span class="rq">*</span></div><div class="fi no-chev"><input id="f_em" type="email" placeholder="Enter Personal Email" oninput="valEm()"></div><div class="fe" id="e_em">Valid email required</div></div>
+<div class="ff"><div class="fl">Phone Number <span class="rq">*</span></div><div class="fi no-chev"><input id="f_ph" placeholder="Enter Phone Number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div><div class="fe" id="e_ph">10-digit number required</div></div>
+</div>
+<div class="cf"><button class="btn btn-p" onclick="sub2()"><span class="material-icons">check</span> Next</button></div>
+</div></div>
+
+<!-- Step 3: Offer Details -->
+<div class="cd off" id="s3">
+<div class="cd-h"><div class="cd-h-l"><div class="cd-ico"><span class="material-icons">insert_drive_file</span></div><span class="cd-t">Offer Details</span></div>
+<span class="ib" id="s3ch"><span class="material-icons">keyboard_arrow_down</span></span>
+</div>
+<div class="cd-div"></div>
+<div class="step-form">
+<!-- Read-only info -->
+<div class="sg" style="display:grid" id="s3info">
+<div class="sg-i"><div class="sv">180 days</div><div class="sl">Probation period</div></div>
+<div class="sg-i"><div class="sv">7 days</div><div class="sl">Notice period in probation</div></div>
+<div class="sg-i"><div class="sv">7 days</div><div class="sl">Notice period outside probation</div></div>
+<div class="sg-i"><div class="sv" id="s3loc">—</div><div class="sl">Location</div></div>
+</div>
+<div class="fg2">
+<div class="ff"><div class="fl">Reporting Manager <span class="rq">*</span></div><div class="fi"><select id="f_rm"><option value="">Select Reporting Manager</option><option>Aakash Sharma</option><option>Neha Verma</option><option>Rohan Gupta</option><option>Priya Mehta</option><option>Kunal Singh</option><option>Sneha Iyer</option><option>Arjun Nair</option><option>Pooja Kapoor</option></select></div><div class="fe" id="e_rm">Required</div></div>
+<div class="ff"><div class="fl">HRBP <span class="rq">*</span></div><div class="fi"><select id="f_hb"><option value="">Select HRBP</option><option>Vikram Joshi</option><option>Ankit Agarwal</option><option>Shreya Banerjee</option><option>Rahul Khanna</option></select></div><div class="fe" id="e_hb">Required</div></div>
+<div class="ff"><div class="fl">Date of Joining <span class="rq">*</span></div><div class="fi no-chev"><input id="f_dj" type="date"></div><div class="fe" id="e_dj">Future date required (max 120 days)</div></div>
+<div class="ff"><div class="fl">Signing Authority <span class="rq">*</span></div><div class="fi"><select id="f_sa"><option value="">Select Signing Authority</option><option>Deepak Yadav</option><option>Manish Tiwari</option></select></div><div class="fe" id="e_sa">Required</div></div>
+<div class="ff"><div class="fl">CTC <span class="rq">*</span></div><div class="fi no-chev"><input id="f_ct" placeholder="Enter CTC" oninput="this.value=this.value.replace(/\D/g,'')"></div><div class="fe" id="e_ct">Required (max ₹1,00,00,000)</div></div>
+</div>
+<div class="cf"><button class="btn btn-s" onclick="alert('Draft saved!')">Save as draft</button><button class="btn btn-p" onclick="sub3()"><span class="material-icons">check</span> Next</button></div>
+</div></div>
+</div><!-- /col-l -->
+<!-- Right: Preview -->
+<div class="col-r">
+<div class="pv-card">
+<div class="pv-h"><div class="cd-h-l"><div class="cd-ico"><span class="material-icons">insert_drive_file</span></div><span class="cd-t">Preview</span></div>
+<div class="cd-acts"><span class="ib" onclick="downloadDoc()"><span class="material-icons">save_alt</span></span><span class="ib" onclick="showPreview()"><span class="material-icons">zoom_out_map</span></span></div>
+</div>
+<div class="pv-div"></div>
+<div class="pv-body">
+<div class="doc" id="liveDoc">
+<div class="doc-hdr"><div><div class="doc-co">DELHIVERY</div><div class="doc-sub">Limited</div></div><div class="doc-dt" id="d_date">&lt;date&gt;</div></div>
+<p style="margin-top:24px"><span class="b" id="d_nm1">&lt;candidate name&gt;</span></p>
+<p style="text-align:center;margin-top:16px"><span class="b" style="font-size:15.9px;text-decoration:underline">Sub: Letter of Employment</span></p>
+<p style="margin-top:16px">Dear <span class="b" id="d_nm2">&lt;candidate name&gt;</span>,</p>
+<p style="margin-top:16px">Further to your recent meetings and discussions with us, we are pleased to offer you employment with <span class="b" id="d_co1">&lt;company name&gt;</span> ("the Company") in the position of <span class="b" id="d_dg1">&lt;designation&gt;</span> at the Company's office located at <span class="b" id="d_ce1">&lt;centre&gt;</span>, <span class="b" id="d_lo1">&lt;location&gt;</span>, India, on the terms and conditions set out hereinafter:</p>
+<div class="doc-st">Start Date &amp; Compensation</div>
+<p>Your effective date of joining shall be no later than <span class="b" id="d_dj1">&lt;date of joining&gt;</span>.</p>
+<p style="margin-top:12px">As compensation for services to be rendered by you, you shall be paid an annual fixed salary of <span class="b" id="d_ct1">Rs. &lt;CTC&gt;</span>. Your cost to the company (CTC) shall be <span class="b" id="d_ct2">Rs. &lt;CTC&gt;</span> per annum.</p>
+<p style="margin-top:12px">The salary shall be payable on monthly basis in arrears on or about the last working day of each calendar month.</p>
+<div class="doc-st">Place of Posting</div>
+<p>Your initial place of posting shall be at the Company's office located at <span class="b" id="d_lo2">&lt;location&gt;</span>. Your services are transferable.</p>
+<div class="doc-st">Performance of Duties</div>
+<p>You shall be assigned with all the duties and responsibilities of the <span class="b" id="d_dg2">&lt;designation&gt;</span> and such other duties as may be assigned from time to time.</p>
+<div class="doc-st">Important Note</div>
+<p>It is a pleasure to welcome you as a part of <span class="b" id="d_co2">&lt;company name&gt;</span>. On your first day, please report to <span class="b" id="d_lo3">&lt;location&gt;</span> at 9.30 AM.</p>
+<p style="margin-top:24px">For <span id="d_co3">&lt;company name&gt;</span></p>
+<div class="doc-sl"></div>
+<p style="margin-top:8px"><span class="b" id="d_sa1">&lt;signing authority&gt;</span></p>
+<div class="doc-ft"><div><strong>Delhivery Limited</strong></div><div><strong>Corporate Office:</strong> Plot 5, Sector 44, Gurugram - 122 002, Haryana, India</div><div class="doc-fm"><span>CIN: L63090DL2011PLC221234</span><span>+91 124 6225600</span><span>corporate@delhivery.com</span><span>www.delhivery.com</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- /two -->
+</div><!-- /vForm -->
+
+<!-- VIEW 2: Preview full -->
+<div class="view" id="vPreview">
+<div class="pv-full">
+<div class="pv-full-card">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between"><div class="cd-h-l"><div class="cd-ico"><span class="material-icons">insert_drive_file</span></div><span class="cd-t">Preview</span></div>
+<div class="cd-acts"><span class="ib"><span class="material-icons">save_alt</span></span><span class="ib"><span class="material-icons">zoom_out_map</span></span></div>
+</div>
+<div style="height:1px;background:var(--divider)"></div>
+</div>
+<div id="pvDocClone" style="overflow-y:auto;max-height:500px"></div>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button class="btn btn-s" onclick="goView('vForm');edit(3)">Back</button>
+<button class="btn btn-p" onclick="goView('vSubmit')">Submit</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- VIEW 3: Submitted -->
+<div class="view" id="vSubmit">
+<div class="sub-wrap">
+<div class="sub-card">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center"><div class="cd-h-l"><div class="cd-ico" style="background:#f0fff4"><span class="material-icons" style="color:#22c55e">check</span></div><span class="cd-t">Submitted!</span></div></div>
+<div style="height:1px;background:var(--divider)"></div>
+</div>
+<p class="sub-msg">The offer letter has been created and is now in 'Offer Approval Pending' status. It will move forward once Aviral approves it.</p>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button class="btn btn-s" id="copyBtn" onclick="copyLink()"><span class="material-icons" style="font-size:20px" id="copyIcon">content_copy</span> Copy Approval Link</button>
+<button class="btn btn-p" onclick="closeAndRedirect()">Close</button>
+</div>
+</div>
+</div>
+</div>
+<div class="snackbar" id="snackbar"><span class="material-icons">check_circle</span><span style="flex:1">Document downloaded successfully</span><span class="material-icons" style="cursor:pointer" onclick="hideSnackbar()">close</span></div>
+</div><!-- /ct -->
+</main>
+</div>
+<script>
+// Prefill DB
+const EMP={EMP001:{name:'Rajesh Kumar',email:'rajesh.kumar@example.com',phone:'9876543210'},EMP002:{name:'Anita Desai',email:'anita.desai@example.com',phone:'8765432109'}};
+const D={s1:{},s2:{},s3:{}};
+// Date limits
+(function(){const d=document.getElementById('f_dj'),t=new Date,m=new Date;t.setDate(t.getDate()+1);m.setDate(m.getDate()+120);d.min=t.toISOString().split('T')[0];d.max=m.toISOString().split('T')[0]})();
+// Source
+function setSrc(v){document.getElementById('rFH').classList.toggle('sel',v==='Fresh Hire');document.getElementById('rOF').classList.toggle('sel',v==='Offroll');document.getElementById('ecField').classList.toggle('hid',v!=='Offroll');D.s1.source=v;upDoc()}
+// Employee code prefill
+function onEC(){const c=document.getElementById('f_ec').value.trim().toUpperCase(),e=EMP[c];if(e){document.getElementById('f_nm').value=e.name;document.getElementById('f_em').value=e.email;document.getElementById('f_ph').value=e.phone;upDoc()}}
+// Centre change
+function onCe(){const v=document.getElementById('f_ce').value;if(v){const l=v.split('_')[0];document.getElementById('s3loc').textContent=l}upDoc()}
+// Email validation
+function valEm(){const el=document.getElementById('f_em'),v=el.value.trim();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){el.classList.add('err');document.getElementById('e_em').classList.add('vis')}else{el.classList.remove('err');document.getElementById('e_em').classList.remove('vis')}}
+// Helpers
+function sE(id){const el=document.getElementById('f_'+id);if(el)el.classList.add('err');document.getElementById('e_'+id).classList.add('vis')}
+function cE(id){const el=document.getElementById('f_'+id);if(el)el.classList.remove('err');const e=document.getElementById('e_'+id);if(e)e.classList.remove('vis')}
+function cAll(a){a.forEach(cE)}
+function vR(id){const el=document.getElementById('f_'+id);return el&&el.value.trim()!==''}
+function fld(l,v){return '<div class="sg-i"><div class="sv">'+v+'</div><div class="sl">'+l+'</div></div>'}
+// Step 1
+function sub1(){const fs=['co','ce','dp','dg'];cAll([...fs,'ec']);let ok=true;fs.forEach(f=>{if(!vR(f)){sE(f);ok=false}});if((D.s1.source||'Fresh Hire')==='Offroll'&&!vR('ec')){sE('ec');ok=false}if(!ok)return;D.s1={source:D.s1.source||'Fresh Hire',ec:document.getElementById('f_ec').value,co:document.getElementById('f_co').value,ce:document.getElementById('f_ce').value,dp:document.getElementById('f_dp').value,dg:document.getElementById('f_dg').value};collapse(1);open(2)}
+// Step 2
+function sub2(){cAll(['nm','em','ph']);let ok=true;if(!vR('nm')){sE('nm');ok=false}const em=document.getElementById('f_em').value.trim();if(!em||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){sE('em');ok=false}const ph=document.getElementById('f_ph').value.trim();if(!ph||ph.length!==10){sE('ph');ok=false}if(!ok)return;D.s2={nm:document.getElementById('f_nm').value,em:em,ph:ph};collapse(2);open(3)}
+// Step 3
+function sub3(){const fs=['rm','hb','dj','sa','ct'];cAll(fs);let ok=true;fs.forEach(f=>{if(!vR(f)){sE(f);ok=false}});const ct=parseInt(document.getElementById('f_ct').value);if(ct>10000000){sE('ct');ok=false}if(!ok)return;D.s3={rm:document.getElementById('f_rm').value,hb:document.getElementById('f_hb').value,dj:document.getElementById('f_dj').value,sa:document.getElementById('f_sa').value,ct:document.getElementById('f_ct').value};showPreview()}
+// Collapse/Open/Edit
+function collapse(n){const c=document.getElementById('s'+n);c.classList.add('collapsed');c.classList.remove('off');document.getElementById('s'+n+'a').classList.remove('hid');if(document.getElementById('s'+n+'ch'))document.getElementById('s'+n+'ch').classList.add('hid');buildSum(n)}
+function open(n){const c=document.getElementById('s'+n);c.classList.remove('collapsed','off');document.getElementById('s'+n+'a').classList.add('hid');if(document.getElementById('s'+n+'ch'))document.getElementById('s'+n+'ch').classList.remove('hid');const steps=document.getElementById('steps');steps.classList.toggle('bottom-align',n===3);setTimeout(()=>{c.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}
+function edit(n){open(n);for(let i=n+1;i<=3;i++){const c=document.getElementById('s'+i);if(D['s'+i]&&Object.keys(D['s'+i]).length){c.classList.add('collapsed');c.classList.remove('off')}else{c.classList.add('off');c.classList.remove('collapsed')}}document.getElementById('steps').classList.toggle('bottom-align',n===3)}
+function buildSum(n){const el=document.getElementById('s'+n+'sum');let h='';if(n===1){const d=D.s1;h+=fld('Source',d.source);if(d.ec)h+=fld('Employee Code',d.ec);h+=fld('Company',d.co)+fld('Centre',d.ce)+fld('Department',d.dp)+fld('Designation',d.dg)}else if(n===2){const d=D.s2;h+=fld('Employee Name',d.nm)+fld('Personal Email',d.em)+fld('Phone Number',d.ph)}el.innerHTML=h}
+// Views
+function goView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function showPreview(){const clone=document.getElementById('liveDoc').cloneNode(true);document.getElementById('pvDocClone').innerHTML='';document.getElementById('pvDocClone').appendChild(clone);goView('vPreview')}
+// Live preview update
+const PM={f_nm:['d_nm1','d_nm2'],f_co:['d_co1','d_co2','d_co3'],f_ce:['d_ce1'],f_dg:['d_dg1','d_dg2'],f_dj:['d_dj1','d_date'],f_ct:['d_ct1','d_ct2'],f_sa:['d_sa1']};
+const PD={d_nm1:'<candidate name>',d_nm2:'<candidate name>',d_co1:'<company name>',d_co2:'<company name>',d_co3:'<company name>',d_ce1:'<centre>',d_dg1:'<designation>',d_dg2:'<designation>',d_dj1:'<date of joining>',d_date:'<date>',d_ct1:'Rs. <CTC>',d_ct2:'Rs. <CTC>',d_sa1:'<signing authority>',d_lo1:'<location>',d_lo2:'<location>',d_lo3:'<location>'};
+function upDoc(){Object.keys(PM).forEach(fid=>{const el=document.getElementById(fid);if(!el)return;let v=el.value.trim();if(fid==='f_dj'&&v){const d=new Date(v);v=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}if(fid==='f_ct'&&v)v='Rs. '+parseInt(v).toLocaleString('en-IN');PM[fid].forEach(pid=>{const p=document.getElementById(pid);if(!p)return;if(v){p.textContent=v;p.classList.add('hl');p.classList.remove('ph-t')}else{p.textContent=PD[pid];p.classList.remove('hl');p.classList.add('ph-t')}})});
+// Location from centre
+const ce=document.getElementById('f_ce').value;['d_lo1','d_lo2','d_lo3'].forEach(id=>{const p=document.getElementById(id);if(!p)return;if(ce){const l=ce.split('_')[0];p.textContent=l;p.classList.add('hl');p.classList.remove('ph-t')}else{p.textContent=PD[id];p.classList.remove('hl');p.classList.add('ph-t')}})}
+// Wire all fields
+document.querySelectorAll('#steps input,#steps select').forEach(el=>{el.addEventListener('input',upDoc);el.addEventListener('change',upDoc)});
+upDoc();
+// Pre-fill from dashboard edit
+(function(){
+  const raw=sessionStorage.getItem('editRow');
+  if(!raw)return;
+  sessionStorage.removeItem('editRow');
+  try{
+    const r=JSON.parse(raw);
+    // Step 1: Job Details
+    if(r.desig){const s=document.getElementById('f_dg');for(let i=0;i<s.options.length;i++)if(s.options[i].text===r.desig){s.selectedIndex=i;break}}
+    if(r.dept){const s=document.getElementById('f_dp');for(let i=0;i<s.options.length;i++)if(s.options[i].text===r.dept){s.selectedIndex=i;break}}
+    if(r.center){const s=document.getElementById('f_ce');for(let i=0;i<s.options.length;i++)if(s.options[i].text===r.center){s.selectedIndex=i;break};onCe()}
+    // Default company to first option
+    document.getElementById('f_co').selectedIndex=1;
+    // Set source
+    D.s1.source='Fresh Hire';
+    // Pre-fill candidate name
+    if(r.name){document.getElementById('f_nm').value=r.name}
+    upDoc();
+  }catch(e){}
+})();
+function downloadDoc(){
+  const el=document.getElementById('snackbar');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+function hideSnackbar(){document.getElementById('snackbar').classList.remove('show')}
+function copyLink(){
+  const icon=document.getElementById('copyIcon');
+  icon.textContent='check';
+  setTimeout(()=>{icon.textContent='content_copy'},2000);
+}
+function closeAndRedirect(){
+  const nm=D.s2.nm||'New Candidate';
+  const dj=D.s3.dj||'';
+  let djFmt='';
+  if(dj){const d=new Date(dj);djFmt=d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+  const row={name:nm,id:'NEW'+Date.now().toString().slice(-6),desig:D.s1.dg||'',dept:D.s1.dp||'',center:D.s1.ce||'',doj:djFmt,status:'l1-pending',actions:['view']};
+  sessionStorage.setItem('newOfferRow',JSON.stringify(row));
+  location.href='ta-dashboard.html';
+}
+</script>
+</body>
+</html>
